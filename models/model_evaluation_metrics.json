@@ -1,0 +1,121 @@
+{
+    "model": "MobileNetV2 Transfer Learning",
+    "dataset": "VetDerm - Dog Skin Diseases Dataset",
+    "classes": [
+        "Demodicosis",
+        "Dermatitis",
+        "Fungal_infections",
+        "Healthy",
+        "Hypersensitivity",
+        "Ringworm"
+    ],
+    "train_samples": 2717,
+    "val_samples": 582,
+    "test_samples": 583,
+    "training_accuracy": 0.8928965926170349,
+    "validation_accuracy": 0.7766323089599609,
+    "test_accuracy": 0.7855917811393738,
+    "test_loss": 0.7842706441879272,
+    "overfitting_assessment": "Low generalization gap (11.6%), model generalizes well",
+    "classification_report": {
+        "Demodicosis": {
+            "precision": 0.8195488721804511,
+            "recall": 0.9478260869565217,
+            "f1-score": 0.8790322580645161,
+            "support": 115.0
+        },
+        "Dermatitis": {
+            "precision": 1.0,
+            "recall": 0.4444444444444444,
+            "f1-score": 0.6153846153846154,
+            "support": 108.0
+        },
+        "Fungal_infections": {
+            "precision": 0.5813953488372093,
+            "recall": 0.704225352112676,
+            "f1-score": 0.6369426751592356,
+            "support": 71.0
+        },
+        "Healthy": {
+            "precision": 0.9855072463768116,
+            "recall": 0.723404255319149,
+            "f1-score": 0.8343558282208589,
+            "support": 94.0
+        },
+        "Hypersensitivity": {
+            "precision": 0.5405405405405406,
+            "recall": 0.9090909090909091,
+            "f1-score": 0.6779661016949152,
+            "support": 44.0
+        },
+        "Ringworm": {
+            "precision": 0.8265895953757225,
+            "recall": 0.9470198675496688,
+            "f1-score": 0.8827160493827161,
+            "support": 151.0
+        },
+        "accuracy": 0.7855917667238422,
+        "macro avg": {
+            "precision": 0.7922636005517892,
+            "recall": 0.7793351525788949,
+            "f1-score": 0.7543995879844761,
+            "support": 583.0
+        },
+        "weighted avg": {
+            "precision": 0.8314986001940513,
+            "recall": 0.7855917667238422,
+            "f1-score": 0.7792851764312019,
+            "support": 583.0
+        }
+    },
+    "confusion_matrix": [
+        [
+            109,
+            0,
+            4,
+            0,
+            1,
+            1
+        ],
+        [
+            10,
+            48,
+            12,
+            0,
+            11,
+            27
+        ],
+        [
+            6,
+            0,
+            50,
+            1,
+            12,
+            2
+        ],
+        [
+            3,
+            0,
+            15,
+            68,
+            8,
+            0
+        ],
+        [
+            1,
+            0,
+            3,
+            0,
+            40,
+            0
+        ],
+        [
+            4,
+            0,
+            2,
+            0,
+            2,
+            143
+        ]
+    ]
+}

@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CanineDerm AI - Ask AI Assistant</title>
+    <!-- Include main CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        header {
+            background: white !important;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .ask-ai-layout {
+            padding: 7.5rem 4rem 3rem;
+            max-width: 1300px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .ask-ai-header-bar {
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .ask-ai-title {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #2b1d14;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .ask-ai-subtitle {
+            color: var(--text-muted);
+            font-size: 1rem;
+            margin-top: 0.25rem;
+        }
+
+        .chat-layout-grid {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 2rem;
+            min-height: 600px;
+        }
+
+        /* Sidebar topics & conditions */
+        .ai-sidebar {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .sidebar-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #4a2c14;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .condition-pills-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .condition-pill {
+            background: #fbf8f5;
+            border: 1px solid #ebdcd0;
+            color: #5c3a21;
+            padding: 0.55rem 0.85rem;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .condition-pill:hover, .condition-pill.active {
+            background: var(--primary-green);
+            color: white;
+            border-color: var(--primary-green);
+        }
+
+        .condition-pill.active i {
+            color: white;
+        }
+
+        .glossary-card {
+            background: #fdfaf7;
+            border: 1px dashed #dfcfc2;
+            border-radius: 12px;
+            padding: 1rem;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* Main Chat Area */
+        .ai-chat-window {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+            display: flex;
+            flex-direction: column;
+            height: 650px;
+            overflow: hidden;
+        }
+
+        .chat-top-bar {
+            background: linear-gradient(135deg, #2b1d14 0%, #432a19 100%);
+            color: white;
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .active-condition-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            background: rgba(255,255,255,0.12);
+            padding: 0.35rem 0.85rem;
+            border-radius: 20px;
+        }
+
+        .quick-topic-bar {
+            padding: 0.75rem 1.25rem;
+            background: #faf6f2;
+            border-bottom: 1px solid #ebdcd0;
+            display: flex;
+            gap: 0.5rem;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .topic-btn {
+            background: white;
+            border: 1px solid #dfcfc2;
+            color: #5c3a21;
+            padding: 0.4rem 0.8rem;
+            border-radius: 16px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .topic-btn:hover {
+            background: var(--primary-green);
+            color: white;
+            border-color: var(--primary-green);
+        }
+
+        .page-chat-messages {
+            flex: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            background: #fdfcfb;
+        }
+
+        .page-chat-footer {
+            padding: 1rem 1.5rem;
+            background: white;
+            border-top: 1px solid #ebdcd0;
+        }
+
+        @media (max-width: 900px) {
+            .chat-layout-grid {
+                grid-template-columns: 1fr;
+            }
+            .ask-ai-layout {
+                padding: 6.5rem 1.5rem 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header>
+        <a href="/" class="brand-logo"><i class="ph ph-paw-print" style="margin-right: 6px;"></i>CanineDerm AI</a>
+        <nav>
+            <a href="/">Home</a>
+            <a href="/history">History</a>
+            <a href="/about">About</a>
+            <a href="/ask-ai" class="active" style="color: var(--primary-brown); font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
+                <i class="ph ph-sparkle"></i> Ask AI
+            </a>
+            {% if session.get('phone') %}
+                <a href="/logout" style="color: var(--danger-red);">Logout</a>
+                <a href="/profile" class="user-profile" title="Logged in as {{ session.get('name') }}">
+                    <i class="ph ph-user"></i>
+                </a>
+            {% else %}
+                <a href="/login" style="color: var(--primary-green); font-weight: 700;">Login</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main class="ask-ai-layout">
+        <div class="ask-ai-header-bar">
+            <div>
+                <h1 class="ask-ai-title">
+                    <i class="ph ph-sparkle" style="color: var(--primary-green);"></i>
+                    Ask AI Veterinary Assistant
+                </h1>
+                <p class="ask-ai-subtitle">
+                    Get simple, jargon-free explanations about canine skin diseases, symptoms, home care precautions, and veterinary advice.
+                </p>
+            </div>
+            <a href="/" class="btn-secondary" style="font-size: 0.88rem; padding: 0.5rem 1.2rem;">
+                <i class="ph ph-arrow-left"></i> Back to Image Screening
+            </a>
+        </div>
+
+        <div class="chat-layout-grid">
+            <!-- Left Sidebar -->
+            <div class="ai-sidebar">
+                <div>
+                    <div class="sidebar-title">
+                        <i class="ph ph-folder-notch-open"></i> Select Dog Skin Condition
+                    </div>
+                    <div class="condition-pills-list">
+                        {% for c in ["Ringworm", "Demodicosis", "Dermatitis", "Fungal_infections", "Hypersensitivity", "Healthy"] %}
+                            <button 
+                                class="condition-pill {% if condition == c %}active{% endif %}" 
+                                onclick="selectCondition('{{ c }}', this)"
+                            >
+                                <span>{{ c.replace('_', ' ') }}</span>
+                                <i class="ph ph-caret-right"></i>
+                            </button>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="glossary-card">
+                    <strong style="color: #4a2c14; display: block; margin-bottom: 0.35rem;">
+                        <i class="ph ph-book-bookmark"></i> Jargon Decoder
+                    </strong>
+                    Confused by words like <em>erythema</em> (skin redness), <em>alopecia</em> (bald spots), or <em>pruritus</em> (itching)? Ask Dr. Paws AI to explain any medical term simply!
+                </div>
+
+                <div style="font-size: 0.78rem; color: #8c7e75; line-height: 1.4;">
+                    <i class="ph ph-shield-check" style="color: #10b981;"></i> Educational assistant. Always consult your veterinarian for official prescription medications and diagnosis.
+                </div>
+            </div>
+
+            <!-- Right Main Chat Box -->
+            <div class="ai-chat-window">
+                <div class="chat-top-bar">
+                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                        <div class="drawer-avatar" style="width: 38px; height: 38px; font-size: 1.15rem;">
+                            <i class="ph ph-paw-print"></i>
+                            <span class="drawer-status-dot"></span>
+                        </div>
+                        <div>
+                            <div style="font-weight: 700; font-size: 1rem;">Dr. Paws AI Assistant</div>
+                            <div style="font-size: 0.75rem; color: #ebdcd0;">Veterinary Plain Language Mode</div>
+                        </div>
+                    </div>
+                    <div class="active-condition-indicator">
+                        <i class="ph ph-stethoscope"></i>
+                        <span>Topic: <strong id="active-cond-name">{{ condition }}</strong></span>
+                    </div>
+                </div>
+
+                <!-- Quick Topics -->
+                <div class="quick-topic-bar">
+                    <button class="topic-btn" onclick="sendQuickTopic('Explain this diagnosis in very simple everyday words')">
+                        🐾 Explain diagnosis
+                    </button>
+                    <button class="topic-btn" onclick="sendQuickTopic('Explain the common symptoms to monitor in plain English')">
+                        🔍 Explain symptoms
+                    </button>
+                    <button class="topic-btn" onclick="sendQuickTopic('Explain general precautions and what I should NOT do at home')">
+                        🛡️ Precautions & Care
+                    </button>
+                    <button class="topic-btn" onclick="sendQuickTopic('Explain veterinary consultation guidance and what tests the vet will do')">
+                        🩺 Vet advice & tests
+                    </button>
+                    <button class="topic-btn" onclick="sendQuickTopic('Is this contagious to humans or other family pets?')">
+                        ⚠️ Is it contagious?
+                    </button>
+                    <button class="topic-btn" onclick="sendQuickTopic('Can I bathe my dog right now?')">
+                        🛁 Bathing advice
+                    </button>
+                </div>
+
+                <!-- Messages -->
+                <div id="page-chat-messages" class="page-chat-messages">
+                    <div class="chat-msg bot">
+                        <div class="msg-avatar"><i class="ph ph-paw-print"></i></div>
+                        <div class="msg-body">
+                            <h3>Hello! I am Dr. Paws AI 🐾</h3>
+                            <p>
+                                I'm your friendly veterinary explainer. If you're confused by medical terms in your dog's skin report—like <strong>Clinical Description</strong>, <strong>Symptoms</strong>, <strong>Precautions</strong>, or <strong>Veterinary Guidance</strong>—I am here to translate them into plain, simple words!
+                            </p>
+                            <p>
+                                Currently answering questions about: <strong id="greeting-cond">{{ condition }}</strong>.
+                            </p>
+                            <p style="color: #736760; font-size: 0.82rem; margin-top: 0.4rem;">
+                                👉 Click any quick button above or type your question below!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer Input -->
+                <div class="page-chat-footer">
+                    <form class="chat-input-form" onsubmit="handlePageChatSubmit(event)">
+                        <input 
+                            type="text" 
+                            id="page-chat-input" 
+                            class="chat-input" 
+                            placeholder="Ask Dr. Paws about symptoms, precautions, care..." 
+                            autocomplete="off"
+                            required
+                        >
+                        <button type="submit" class="chat-send-btn" title="Send Question">
+                            <i class="ph ph-paper-plane-tilt"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let currentCondition = {{ condition | tojson }};
+        let isWaiting = false;
+
+        function selectCondition(condName, btnElem) {
+            currentCondition = condName;
+            document.querySelectorAll(".condition-pill").forEach(p => p.classList.remove("active"));
+            if (btnElem) btnElem.classList.add("active");
+            document.getElementById("active-cond-name").innerText = condName.replace('_', ' ');
+            
+            appendPageMessage("bot", `
+                <h3>Switched topic to: ${condName.replace('_', ' ')} 🐾</h3>
+                <p>Feel free to ask me to explain the symptoms, home precautions, what the diagnosis means, or what to avoid doing at home!</p>
+            `);
+        }
+
+        function sendQuickTopic(text) {
+            sendPageUserMessage(text);
+        }
+
+        function handlePageChatSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById("page-chat-input");
+            const text = input.value.trim();
+            if (!text || isWaiting) return;
+            input.value = "";
+            sendPageUserMessage(text);
+        }
+
+        function appendPageMessage(sender, htmlContent) {
+            const container = document.getElementById("page-chat-messages");
+            const msgDiv = document.createElement("div");
+            msgDiv.className = `chat-msg ${sender}`;
+            const icon = sender === "bot" ? "ph ph-paw-print" : "ph ph-user";
+            msgDiv.innerHTML = `
+                <div class="msg-avatar"><i class="${icon}"></i></div>
+                <div class="msg-body">${htmlContent}</div>
+            `;
+            container.appendChild(msgDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function showPageTyping() {
+            const container = document.getElementById("page-chat-messages");
+            const typingDiv = document.createElement("div");
+            typingDiv.className = "chat-msg bot";
+            typingDiv.id = "page-typing-indicator";
+            typingDiv.innerHTML = `
+                <div class="msg-avatar"><i class="ph ph-paw-print"></i></div>
+                <div class="msg-body" style="padding: 0.5rem 0.8rem;">
+                    <div class="typing-indicator">
+                        <span class="typing-dot"></span>
+                        <span class="typing-dot"></span>
+                        <span class="typing-dot"></span>
+                    </div>
+                </div>
+            `;
+            container.appendChild(typingDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function removePageTyping() {
+            const el = document.getElementById("page-typing-indicator");
+            if (el) el.remove();
+        }
+
+        function formatMarkdown(text) {
+            if (!text) return "";
+            let f = text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+            f = f.replace(/^### (.*$)/gim, '<h3>$1</h3>');
+            f = f.replace(/^## (.*$)/gim, '<h3 style="font-size:1.05rem;">$1</h3>');
+            f = f.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            f = f.replace(/\*(.*?)\*/g, '<em>$1</em>');
+            f = f.replace(/(^[•\-\*]\s+(.*)$)/gim, '<li>$2</li>');
+            f = f.replace(/(<li>.*<\/li>)/gims, '<ul>$1</ul>');
+            f = f.replace(/\n\n+/g, '</p><p>');
+            f = f.replace(/\n/g, '<br>');
+            return `<p>${f}</p>`.replace(/<p><\/p>/g, '');
+        }
+
+        async function sendPageUserMessage(message) {
+            if (isWaiting) return;
+            appendPageMessage("user", `<p>${message.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p>`);
+            isWaiting = true;
+            showPageTyping();
+
+            try {
+                const res = await fetch("/api/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        message: message,
+                        condition: currentCondition
+                    })
+                });
+
+                removePageTyping();
+                if (!res.ok) throw new Error("HTTP error " + res.status);
+                const data = await res.json();
+                if (data.success && data.reply) {
+                    appendPageMessage("bot", formatMarkdown(data.reply));
+                } else {
+                    appendPageMessage("bot", "<p>Sorry, I had trouble generating a reply. Please try again!</p>");
+                }
+            } catch (err) {
+                console.error(err);
+                removePageTyping();
+                appendPageMessage("bot", "<p>Failed to connect to explainer service. Please try again!</p>");
+            } finally {
+                isWaiting = false;
+            }
+        }
+    </script>
+</body>
+</html>

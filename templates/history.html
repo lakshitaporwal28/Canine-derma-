@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CanineDerm - Screening History</title>
+    <!-- Include main CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        header {
+            background: white !important;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .history-layout {
+            padding: 8rem 6rem 4rem;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 3rem;
+        }
+
+        .history-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+        }
+
+        .history-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--border-color);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .history-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.06);
+        }
+
+        .card-image-wrap {
+            position: relative;
+            height: 220px;
+        }
+
+        .card-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .status-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            padding: 0.35rem 0.85rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-critical { background: #fee2e2; color: var(--danger-red); }
+        .status-healthy { background: var(--accent-green); color: var(--primary-green); }
+        .status-warning { background: #fef3c7; color: #b45309; }
+
+        .card-content {
+            padding: 1.5rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-condition-name {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .card-date {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .card-disease {
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-disease.critical { color: var(--danger-red); }
+        .card-disease.healthy { color: var(--primary-green); }
+        .card-disease.warning { color: #b45309; }
+
+        .card-desc {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-bottom: 1.5rem;
+            flex: 1;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--border-color);
+            padding-top: 1rem;
+        }
+        
+        .view-report {
+            color: var(--primary-green);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .view-report:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <a href="/" class="brand-logo"><i class="ph ph-paw-print" style="margin-right: 6px;"></i>CanineDerm </a>
+        <nav>
+            <a href="/">Home</a>
+            <a href="/history" class="active">History</a>
+            <a href="/about">About</a>
+            <a href="/ask-ai" style="color: var(--primary-green); font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
+                <i class="ph ph-sparkle"></i> Ask AI
+            </a>
+            {% if session.get('phone') %}
+                <a href="/logout" style="color: var(--danger-red);">Logout</a>
+                <div class="user-profile" title="Logged in as {{ session.get('name') }}">
+                    <i class="ph ph-user"></i>
+                </div>
+            {% else %}
+                <a href="/login" style="color: var(--primary-green); font-weight: 700;">Login</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main class="page-container history-layout">
+        
+        <div class="history-header">
+            <div>
+                <h1 style="font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem;">Canine Skin Screening History</h1>
+                <p style="color: var(--text-muted); font-size: 1.1rem;">Review your past canine dermatological analyses, monitor health trends, and consult historical veterinary guidance.</p>
+            </div>
+        </div>
+        
+        {% if mongo_error %}
+        <div style="background: #fff5f5; border: 1px solid #feb2b2; color: #c53030; padding: 1rem; border-radius: 8px; margin-bottom: 2rem;">
+            <strong>Database Connection Error:</strong> {{ mongo_error }}
+            <p style="font-size: 0.9rem; margin-top: 0.5rem;">Please verify your MongoDB Atlas connection string.</p>
+        </div>
+        {% endif %}
+
+        <div class="history-grid">
+            {% for item in history %}
+            <div class="history-card">
+                <div class="card-image-wrap">
+                    <img src="{{ url_for('static', filename='uploads/' + item.filename) if item.filename else 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?q=80&w=800&auto=format&fit=crop' }}" class="card-image" alt="Dog skin image">
+                    {% if item.is_low_confidence %}
+                        <div class="status-badge status-warning">Low Confidence</div>
+                    {% elif item.disease_status == 'Healthy' %}
+                        <div class="status-badge status-healthy">Healthy Skin</div>
+                    {% else %}
+                        <div class="status-badge status-critical">Condition Detected</div>
+                    {% endif %}
+                </div>
+                <div class="card-content">
+                    <div class="card-header-row">
+                        <div class="card-condition-name">{{ item.condition or item.disease }}</div>
+                        <div class="card-date">{{ item.date.strftime('%b %d, %Y') if item.date else '' }}</div>
+                    </div>
+                    {% if item.is_low_confidence %}
+                        <div class="card-disease warning">Uncertain Diagnosis (&lt; 70% confidence)</div>
+                    {% elif item.disease_status == 'Healthy' %}
+                        <div class="card-disease healthy">Healthy Canine Skin</div>
+                    {% else %}
+                        <div class="card-disease critical">{{ item.condition or item.disease }}</div>
+                    {% endif %}
+                    
+                    <div class="card-desc">
+                        <strong>Confidence:</strong> {{ item.confidence }}<br>
+                        <strong>Severity:</strong> {{ item.severity | default('Moderate') }}
+                    </div>
+                    <div class="card-footer">
+                        <a href="{{ url_for('static', filename='uploads/' + item.filename) if item.filename else '#' }}" class="view-report" target="_blank">View Specimen <i class="ph ph-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div style="grid-column: 1 / -1; text-align: center; padding: 4rem; color: var(--text-muted); background: white; border-radius: 16px; border: 1px dashed var(--border-color);">
+                <i class="ph ph-paw-print" style="font-size: 4rem; margin-bottom: 1rem; color: #cbd5e1; display: inline-block;"></i>
+                <h3 style="font-size: 1.3rem; margin-bottom: 0.5rem; color: var(--text-dark);">No screening history found</h3>
+                <p>Once you screen your dog's skin, the diagnostic records and veterinary recommendations will appear here.</p>
+                <div style="margin-top: 1.5rem;">
+                    <a href="/" class="btn-primary">Screen Dog Skin Now</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+    </main>
+
+</body>
+</html>

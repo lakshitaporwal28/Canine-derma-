@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CanineDerm AI - Diagnostic Report</title>
+    <!-- Include main CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        .result-layout {
+            padding: 8rem 8rem 4rem;
+        }
+        header {
+            background: white !important;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .warning-card-low-conf {
+            background: #fffbeb;
+            border: 2px solid #fde68a;
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 1.5rem;
+            box-shadow: 0 4px 20px rgba(245, 158, 11, 0.1);
+        }
+        .warning-icon-large {
+            width: 54px;
+            height: 54px;
+            background: #fef3c7;
+            color: #d97706;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            flex-shrink: 0;
+        }
+        .symptoms-list, .precautions-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .symptoms-list li, .precautions-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            font-size: 0.95rem;
+            color: var(--text-dark);
+            line-height: 1.5;
+        }
+        .symptoms-list li i {
+            color: #d97706;
+            font-size: 1.25rem;
+            margin-top: 0.15rem;
+            flex-shrink: 0;
+        }
+        .precautions-list li i {
+            color: var(--primary-green);
+            font-size: 1.25rem;
+            margin-top: 0.15rem;
+            flex-shrink: 0;
+        }
+        .disclaimer-box {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 3rem;
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        .disclaimer-box i {
+            font-size: 2.25rem;
+            color: #64748b;
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <a href="/" class="brand-logo"><i class="ph ph-paw-print" style="margin-right: 6px;"></i>CanineDerm AI</a>
+        <nav>
+            <a href="/">Home</a>
+            <a href="/history">History</a>
+            <a href="/about">About</a>
+            <a href="/ask-ai?condition={{ prediction }}" style="color: var(--primary-green); font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
+                <i class="ph ph-sparkle"></i> Ask AI
+            </a>
+            {% if session.get('phone') %}
+                <a href="/logout" style="color: var(--danger-red);">Logout</a>
+                <a href="/profile" class="user-profile" title="Logged in as {{ session.get('name') }}">
+                    <i class="ph ph-user"></i>
+                </a>
+            {% else %}
+                <a href="/login" style="color: var(--primary-green); font-weight: 700;">Login</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main class="page-container result-layout">
+        
+        <div class="result-header">
+            <div class="breadcrumb">
+                <a href="/" style="color: var(--text-muted); text-decoration: none;"><i class="ph ph-arrow-left"></i> Back to Screening</a> &bull; Canine Skin Diagnostic Report
+            </div>
+            <h1 class="result-title">Dermatological Analysis Complete</h1>
+        </div>
+
+        {% if is_low_confidence %}
+        <!-- Low Confidence Banner -->
+        <div class="warning-card-low-conf">
+            <div class="warning-icon-large">
+                <i class="ph ph-warning"></i>
+            </div>
+            <div>
+                <h3 style="color: #92400e; font-size: 1.35rem; margin-bottom: 0.5rem; font-weight: 700;">
+                    Prediction Confidence is Low ({{ confidence }})
+                </h3>
+                <p style="color: #b45309; font-size: 1.05rem; font-weight: 500; margin-bottom: 0.75rem;">
+                    Prediction confidence is low. Please upload a clearer image or consult a veterinarian.
+                </p>
+                <p style="color: #78350f; font-size: 0.9rem; line-height: 1.5;">
+                    The model's diagnostic certainty is below the 70.0% clinical screening threshold. 
+                    This system does not assert a definitive diagnosis for ambiguous, blurry, or low-contrast images. 
+                    Please ensure good natural lighting, focus directly on the skin lesion, and part surrounding fur gently.
+                </p>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="result-content">
+            <!-- Left Image Card -->
+            <div class="result-image-card">
+                <img src="{{ url_for('static', filename='uploads/' + filename) if filename else 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?q=80&w=1200&auto=format&fit=crop' }}" class="result-image" alt="Uploaded dog skin specimen">
+                <div class="scan-badge">
+                    <i class="ph ph-check-circle-fill"></i> Uploaded Specimen
+                </div>
+                <div class="image-meta">
+                    <h4>Canine Skin Specimen</h4>
+                    <p>Analyzed via MobileNetV2 Deep Neural Architecture trained on VetDerm.</p>
+                </div>
+            </div>
+
+            <!-- Right Analysis Card -->
+            <div class="analysis-card">
+                <div class="danger-badge {% if disease_status == 'Healthy' %}success-badge{% elif is_low_confidence %}status-warning{% endif %}">
+                    {% if disease_status == 'Healthy' %}
+                        <i class="ph ph-check-circle-fill"></i> Healthy Skin
+                    {% elif is_low_confidence %}
+                        <i class="ph ph-warning-circle"></i> Uncertain / Low Confidence
+                    {% else %}
+                        <i class="ph ph-warning-fill"></i> Condition Detected
+                    {% endif %}
+                </div>
+                
+                <h2 class="disease-name">
+                    {% if is_low_confidence %}
+                        Uncertain Condition
+                    {% else %}
+                        {{ disease_info.display_name if disease_info else prediction }}
+                    {% endif %}
+                </h2>
+                <div class="disease-species">
+                    {% if is_low_confidence %}
+                        Top Suggested Feature: {{ prediction }} (Unconfirmed)
+                    {% else %}
+                        Clinical Category: {{ disease_info.category if disease_info else 'Canine Dermatology' }}
+                    {% endif %}
+                </div>
+
+                <div class="metrics-grid">
+                    <div class="metric-box">
+                        <div class="metric-label">Prediction Confidence</div>
+                        <div class="metric-value" style="color: {% if is_low_confidence %}#d97706{% else %}var(--primary-green){% endif %};">
+                            {{ confidence }} 
+                            {% if is_low_confidence %}<i class="ph ph-warning" style="font-size: 1.1rem;"></i>{% else %}<i class="ph ph-check" style="font-size: 1.1rem;"></i>{% endif %}
+                        </div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-label">Clinical Severity</div>
+                        <div class="metric-value {% if severity == 'None' %}healthy{% elif is_low_confidence %}moderate{% else %}critical{% endif %}">
+                            {{ disease_info.severity if disease_info else (severity | default('Moderate')) }}
+                        </div>
+                    </div>
+                </div>
+
+                {% if is_low_confidence %}
+                <div style="background: #fff8e1; border-left: 4px solid #f59e0b; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; font-size: 0.88rem; color: #78350f;">
+                    <strong>Recommendation:</strong> Retake the photograph under brighter lighting, closer to the affected skin patch.
+                </div>
+                {% endif %}
+
+                <!-- Ask AI Assistant Card (Right Side) -->
+                <div class="ask-ai-card">
+                    <div class="ask-ai-header">
+                        <div class="ai-avatar-icon"><i class="ph ph-sparkle"></i></div>
+                        <div>
+                            <h4>Need Simple Explanations?</h4>
+                            <p>Ask AI to explain medical terms in plain English</p>
+                        </div>
+                    </div>
+                    <div class="ask-ai-quick-triggers">
+                        <button type="button" class="ai-trigger-btn" onclick="openAndSendQuery('Explain this diagnosis in very simple everyday words')">
+                            <i class="ph ph-translate"></i> Explain Diagnosis
+                        </button>
+                        <button type="button" class="ai-trigger-btn" onclick="openAndSendQuery('Explain the common symptoms to watch out for in plain English')">
+                            <i class="ph ph-magnifying-glass"></i> Explain Symptoms
+                        </button>
+                        <button type="button" class="ai-trigger-btn" onclick="openAndSendQuery('Explain general precautions and what I should NOT do at home')">
+                            <i class="ph ph-shield-check"></i> Explain Precautions
+                        </button>
+                        <button type="button" class="ai-trigger-btn" onclick="openAndSendQuery('Explain veterinary guidance and what tests the vet will do')">
+                            <i class="ph ph-stethoscope"></i> Explain Vet Advice
+                        </button>
+                    </div>
+                    <button type="button" class="btn-ask-ai-main" onclick="toggleChatDrawer(true)">
+                        <i class="ph ph-chat-circle-dots"></i> Ask AI Assistant
+                    </button>
+                </div>
+
+                <div class="action-buttons">
+                    <a href="/" class="btn-primary btn-full">Screen Another Image</a>
+                    <a href="/history" class="btn-secondary">View Scan History</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Comprehensive Disease Information & Veterinary Advisory Section -->
+        {% if disease_info %}
+        <div class="advisory-section mt-4">
+            <h2 class="advisory-section-title">
+                <i class="ph ph-first-aid-kit"></i> 
+                {% if is_low_confidence %}
+                    General Canine Skin Advisory & Safety Guidelines
+                {% else %}
+                    Clinical Overview & Veterinary Advisory: {{ disease_info.display_name }}
+                {% endif %}
+            </h2>
+            
+            <div style="background: white; border-radius: 16px; padding: 2rem; border: 1px solid var(--border-color); box-shadow: 0 4px 15px rgba(0,0,0,0.02); margin-bottom: 2rem;">
+                <div class="section-header-row">
+                    <h3 style="font-size: 1.25rem; font-weight: 700; margin: 0; color: var(--text-dark); display: flex; align-items: center;">
+                        <i class="ph ph-book-open" style="color: var(--primary-green); margin-right: 0.5rem;"></i> Clinical Description
+                    </h3>
+                    <button type="button" class="btn-ask-ai-inline" onclick="openAndSendQuery('Please explain the Clinical Description of {{ disease_info.display_name }} in very simple everyday terms for a pet owner')">
+                        <i class="ph ph-sparkle"></i> Ask AI to Explain
+                    </button>
+                </div>
+                <p style="font-size: 1rem; color: var(--text-muted); line-height: 1.7; margin-top: 0.75rem;">
+                    {{ disease_info.description }}
+                </p>
+            </div>
+
+            <div class="advisory-grid">
+                <!-- Symptoms Card -->
+                <div class="advisory-card-item">
+                    <div class="advisory-card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <i class="ph ph-magnifying-glass"></i>
+                            <h3>Common Symptoms</h3>
+                        </div>
+                        <button type="button" class="btn-ask-ai-inline" style="padding: 0.25rem 0.65rem; font-size: 0.75rem;" onclick="openAndSendQuery('Please explain these common symptoms in simple everyday words without medical jargon')">
+                            <i class="ph ph-sparkle"></i> Ask AI
+                        </button>
+                    </div>
+                    <div class="advisory-card-body">
+                        <ul class="symptoms-list">
+                            {% for sym in disease_info.symptoms %}
+                                <li>
+                                    <i class="ph ph-check-circle"></i>
+                                    <span>{{ sym }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Precautions Card -->
+                <div class="advisory-card-item">
+                    <div class="advisory-card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <i class="ph ph-shield-check"></i>
+                            <h3>General Precautions & Care</h3>
+                        </div>
+                        <button type="button" class="btn-ask-ai-inline" style="padding: 0.25rem 0.65rem; font-size: 0.75rem;" onclick="openAndSendQuery('Please explain these precautions and what I should NOT do at home in simple words')">
+                            <i class="ph ph-sparkle"></i> Ask AI
+                        </button>
+                    </div>
+                    <div class="advisory-card-body">
+                        <ul class="precautions-list">
+                            {% for prec in disease_info.precautions %}
+                                <li>
+                                    <i class="ph ph-caret-right"></i>
+                                    <span>{{ prec }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Veterinary Recommendation Card -->
+            <div style="background: #fbf7f4; border: 1.5px solid #dfcfc2; border-radius: 16px; padding: 2rem; margin-top: 2rem;">
+                <div class="section-header-row">
+                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                        <i class="ph ph-stethoscope" style="font-size: 1.75rem; color: var(--primary-green);"></i>
+                        <h3 style="font-size: 1.3rem; font-weight: 700; color: #6e431f; margin: 0;">Veterinary Consultation Guidance</h3>
+                    </div>
+                    <button type="button" class="btn-ask-ai-inline" onclick="openAndSendQuery('Please explain what this veterinary guidance means in simple terms, what tests the vet will do, and how urgent it is')">
+                        <i class="ph ph-sparkle"></i> Ask AI to Explain
+                    </button>
+                </div>
+                <p style="font-size: 1rem; color: #5c3a21; line-height: 1.6; margin: 1rem 0;">
+                    {{ disease_info.vet_recommendation }}
+                </p>
+                <div style="display: inline-flex; align-items: center; gap: 0.5rem; background: white; padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.88rem; font-weight: 600; color: #7b4f2c; border: 1px solid #dfcfc2;">
+                    <i class="ph ph-clock"></i> Recommended Timeline: {{ disease_info.urgency }}
+                </div>
+            </div>
+
+            <!-- Mandatory Disclaimer Box -->
+            <div class="disclaimer-box">
+                <i class="ph ph-info"></i>
+                <div>
+                    <strong>Veterinary Medical Notice:</strong> This application is an AI-assisted screening tool intended solely for preliminary informational screening and pet owner education. It does NOT constitute a veterinary diagnosis, prescription, or definitive treatment plan. Canine skin disorders frequently share overlapping visual presentations and require microscopic cytological examination, fungal cultures, or skin scrapings performed by a licensed veterinary professional.
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+    </main>
+
+    <!-- Floating Action Button (Ask AI) -->
+    <button id="chatbot-fab" class="chatbot-fab" onclick="toggleChatDrawer(true)" title="Ask AI Veterinary Explainer">
+        <i class="ph ph-sparkle"></i>
+        <span>Ask AI</span>
+        <span class="fab-online-dot"></span>
+    </button>
+
+    <!-- Chatbot Drawer Overlay -->
+    <div id="chatbot-overlay" class="chatbot-overlay" onclick="toggleChatDrawer(false)"></div>
+
+    <!-- AI Chatbot Drawer (Right Side) -->
+    <aside id="chatbot-drawer" class="chatbot-drawer" aria-label="Veterinary AI Chatbot">
+        <!-- Header -->
+        <div class="drawer-header">
+            <div class="drawer-header-left">
+                <div class="drawer-avatar">
+                    <i class="ph ph-paw-print"></i>
+                    <span class="drawer-status-dot"></span>
+                </div>
+                <div>
+                    <h3 class="drawer-header-title">Dr. Paws AI Assistant</h3>
+                    <p class="drawer-header-sub">
+                        <i class="ph ph-check-circle-fill" style="color: #10b981;"></i> Veterinary Explainer • Plain Language
+                    </p>
+                </div>
+            </div>
+            <button class="drawer-close-btn" onclick="toggleChatDrawer(false)" title="Close Chatbot">
+                <i class="ph ph-x"></i>
+            </button>
+        </div>
+
+        <!-- Screening Context Banner -->
+        <div class="drawer-context-banner">
+            <span>Diagnosed Condition:</span>
+            <span class="context-tag">
+                <i class="ph ph-shield-check"></i> {{ disease_info.display_name if disease_info else prediction }}
+            </span>
+        </div>
+
+        <!-- Quick Suggestion Chips -->
+        <div class="drawer-chips-container">
+            <button class="suggestion-chip" onclick="handleChipClick('Explain this diagnosis in simple terms')">
+                🐾 Explain in simple terms
+            </button>
+            <button class="suggestion-chip" onclick="handleChipClick('Explain the symptoms in plain words')">
+                🔍 Simple symptoms
+            </button>
+            <button class="suggestion-chip" onclick="handleChipClick('What precautions should I take and what should I avoid?')">
+                🛡️ Precautions & Care
+            </button>
+            <button class="suggestion-chip" onclick="handleChipClick('What will the vet do and how urgent is this?')">
+                🩺 Vet guidance
+            </button>
+            <button class="suggestion-chip" onclick="handleChipClick('Is this contagious to humans or other pets?')">
+                ⚠️ Is it contagious?
+            </button>
+            <button class="suggestion-chip" onclick="handleChipClick('Can I bathe my dog right now?')">
+                🛁 Bathing advice
+            </button>
+        </div>
+
+        <!-- Chat Messages Container -->
+        <div id="drawer-messages" class="drawer-messages">
+            <!-- Initial AI Greeting Bubble -->
+            <div class="chat-msg bot">
+                <div class="msg-avatar">
+                    <i class="ph ph-paw-print"></i>
+                </div>
+                <div class="msg-body">
+                    <h3>Hello! I'm Dr. Paws AI 🐾</h3>
+                    <p>
+                        I understand medical reports can have confusing words like <em>erythema</em>, <em>alopecia</em>, or <em>lichenification</em>.
+                    </p>
+                    <p>
+                        I'm here to explain your dog's screening for <strong>{{ disease_info.display_name if disease_info else prediction }}</strong> in very simple, easy-to-understand language!
+                    </p>
+                    <p style="color: #736760; font-size: 0.8rem; margin-top: 0.4rem;">
+                        👉 Click any question above or type your question below!
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer / Input Form -->
+        <div class="drawer-footer">
+            <form id="chat-form" class="chat-input-form" onsubmit="handleChatSubmit(event)">
+                <input 
+                    type="text" 
+                    id="chat-user-input" 
+                    class="chat-input" 
+                    placeholder="Ask about symptoms, precautions, care..." 
+                    autocomplete="off"
+                    required
+                >
+                <button type="submit" class="chat-send-btn" id="chat-send-btn" title="Send Question">
+                    <i class="ph ph-paper-plane-tilt"></i>
+                </button>
+            </form>
+            <div class="drawer-disclaimer-note">
+                AI educational explainer • Always consult a licensed vet for definitive diagnosis
+            </div>
+        </div>
+    </aside>
+
+    <!-- Client-Side Chatbot Logic -->
+    <script>
+        const CURRENT_CONDITION = {{ prediction | tojson }};
+        const CURRENT_DISEASE_NAME = {{ (disease_info.display_name if disease_info else prediction) | tojson }};
+        let isWaitingForResponse = false;
+
+        function toggleChatDrawer(open = null) {
+            const drawer = document.getElementById("chatbot-drawer");
+            const overlay = document.getElementById("chatbot-overlay");
+            const fab = document.getElementById("chatbot-fab");
+            
+            const isOpen = drawer.classList.contains("active");
+            const shouldOpen = open !== null ? open : !isOpen;
+
+            if (shouldOpen) {
+                drawer.classList.add("active");
+                overlay.classList.add("active");
+                if (fab) fab.style.opacity = "0";
+                setTimeout(() => {
+                    const input = document.getElementById("chat-user-input");
+                    if (input) input.focus();
+                }, 300);
+            } else {
+                drawer.classList.remove("active");
+                overlay.classList.remove("active");
+                if (fab) fab.style.opacity = "1";
+            }
+        }
+
+        function openAndSendQuery(query) {
+            toggleChatDrawer(true);
+            setTimeout(() => {
+                sendUserMessage(query);
+            }, 350);
+        }
+
+        function handleChipClick(promptText) {
+            sendUserMessage(promptText);
+        }
+
+        function handleChatSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById("chat-user-input");
+            const message = input.value.trim();
+            if (!message || isWaitingForResponse) return;
+            input.value = "";
+            sendUserMessage(message);
+        }
+
+        function appendMessage(sender, htmlContent) {
+            const container = document.getElementById("drawer-messages");
+            const msgDiv = document.createElement("div");
+            msgDiv.className = `chat-msg ${sender}`;
+
+            const iconClass = sender === "bot" ? "ph ph-paw-print" : "ph ph-user";
+            
+            msgDiv.innerHTML = `
+                <div class="msg-avatar">
+                    <i class="${iconClass}"></i>
+                </div>
+                <div class="msg-body">
+                    ${htmlContent}
+                </div>
+            `;
+
+            container.appendChild(msgDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const container = document.getElementById("drawer-messages");
+            const typingDiv = document.createElement("div");
+            typingDiv.className = "chat-msg bot";
+            typingDiv.id = "active-typing-indicator";
+            typingDiv.innerHTML = `
+                <div class="msg-avatar"><i class="ph ph-paw-print"></i></div>
+                <div class="msg-body" style="padding: 0.5rem 0.8rem;">
+                    <div class="typing-indicator">
+                        <span class="typing-dot"></span>
+                        <span class="typing-dot"></span>
+                        <span class="typing-dot"></span>
+                    </div>
+                </div>
+            `;
+            container.appendChild(typingDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            const indicator = document.getElementById("active-typing-indicator");
+            if (indicator) indicator.remove();
+        }
+
+        function formatMarkdownToHtml(text) {
+            if (!text) return "";
+            
+            // Escape potential raw HTML
+            let formatted = text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+
+            // Format headers
+            formatted = formatted.replace(/^### (.*$)/gim, '<h3>$1</h3>');
+            formatted = formatted.replace(/^## (.*$)/gim, '<h3 style="font-size:1.05rem;">$1</h3>');
+
+            // Format bold text
+            formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            
+            // Format italic text
+            formatted = formatted.replace(/\*(.*?)\*/g, '<em>$1</em>');
+
+            // Format bullet points (lines starting with • or - or *)
+            formatted = formatted.replace(/(^[•\-\*]\s+(.*)$)/gim, '<li>$2</li>');
+            formatted = formatted.replace(/(<li>.*<\/li>)/gims, '<ul>$1</ul>');
+            
+            // Format paragraphs (newlines)
+            formatted = formatted.replace(/\n\n+/g, '</p><p>');
+            formatted = formatted.replace(/\n/g, '<br>');
+            
+            return `<p>${formatted}</p>`.replace(/<p><\/p>/g, '');
+        }
+
+        async function sendUserMessage(message) {
+            if (isWaitingForResponse) return;
+
+            // Render User Bubble
+            appendMessage("user", `<p>${message.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p>`);
+
+            isWaitingForResponse = true;
+            showTypingIndicator();
+
+            try {
+                const response = await fetch("/api/chat", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        message: message,
+                        condition: CURRENT_CONDITION
+                    })
+                });
+
+                removeTypingIndicator();
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error ${response.status}`);
+                }
+
+                const data = await response.json();
+                if (data.success && data.reply) {
+                    const formattedHtml = formatMarkdownToHtml(data.reply);
+                    appendMessage("bot", formattedHtml);
+                } else {
+                    appendMessage("bot", `<p>I had a slight hiccup answering. Please ask again or select one of the suggestion chips!</p>`);
+                }
+            } catch (err) {
+                console.error("Chatbot request error:", err);
+                removeTypingIndicator();
+                appendMessage("bot", `<p>Sorry, I encountered an issue connecting to the explainer engine. Please try asking again!</p>`);
+            } finally {
+                isWaitingForResponse = false;
+            }
+        }
+    </script>
+</body>
+</html>

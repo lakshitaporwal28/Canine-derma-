@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CanineDerm  - Dog Skin Disease Prediction</title>
+    <!-- Include main CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Phosphor Icons for modern iconography -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body>
+
+    <header>
+        <a href="/" class="brand-logo"><i class="ph ph-paw-print" style="margin-right: 6px;"></i>CanineDerm </a>
+        <nav>
+            <a href="/" class="active">Home</a>
+            <a href="/history">History</a>
+            <a href="/about">About</a>
+            <a href="/ask-ai" style="color: var(--primary-green); font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
+                <i class="ph ph-sparkle"></i> Ask AI
+            </a>
+            {% if session.get('phone') %}
+                <a href="/logout" style="color: var(--danger-red);">Logout</a>
+                <a href="/profile" class="user-profile" title="Logged in as {{ session.get('name') }}">
+                    <i class="ph ph-user"></i>
+                </a>
+            {% else %}
+                <a href="/login" style="color: var(--primary-green); font-weight: 700;">Login</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <!-- Main Hero Section -->
+    <main class="hero-section">
+
+        <!-- Left Content -->
+        <div class="hero-left">
+            <div class="badge">Veterinary Dermatology</div>
+            
+            <h1 class="hero-title">
+                Canine skin disease<br>
+                detection and <span>veterinary<br>advisory system.</span>
+            </h1>
+            
+            <p class="hero-subtitle">
+                Instant deep-learning screening for canine dermatological conditions across 6 clinical classes: Ringworm, Demodectic Mange, Dermatitis, Fungal Infections, Hypersensitivity, and Healthy Skin. Protect your dog's well-being with precision AI assistance.
+            </p>
+
+            <form action="{{ url_for('index') }}" method="POST" enctype="multipart/form-data" class="predict-form" id="main-form">
+                <div style="background: white; border: 1px solid var(--border-color); border-radius: 12px; padding: 1rem 1.5rem; margin-bottom: 2rem; max-width: 480px; box-shadow: 0 4px 15px rgba(0,0,0,0.02);">
+                    <div style="font-weight: 700; color: var(--primary-green); margin-bottom: 0.3rem; display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="ph ph-shield-check" style="font-size: 1.25rem;"></i> Supported Conditions
+                    </div>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.4;">
+                        Ringworm &bull; Demodicosis &bull; Dermatitis &bull; Fungal Infection &bull; Hypersensitivity &bull; Healthy Skin
+                    </p>
+                </div>
+                
+                <input type="file" name="file" id="file-input" accept="image/jpeg, image/png, image/tiff" required>
+            </form>
+
+            <!-- Ask AI Explainer Banner -->
+            <div style="background: white; border: 1.5px solid var(--border-color); border-radius: 14px; padding: 1.25rem 1.5rem; margin-top: 1.5rem; max-width: 480px; box-shadow: 0 4px 15px rgba(0,0,0,0.02); display: flex; align-items: center; justify-content: space-between; gap: 1rem;">
+                <div>
+                    <div style="font-weight: 700; color: #4a2c14; font-size: 0.95rem; display: flex; align-items: center; gap: 0.4rem;">
+                        <i class="ph ph-sparkle" style="color: var(--primary-green);"></i> Have questions about skin symptoms?
+                    </div>
+                    <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.2rem;">
+                        Ask Dr. Paws AI to explain symptoms, precautions & care in simple terms.
+                    </p>
+                </div>
+                <a href="/ask-ai" style="padding: 0.55rem 1.1rem; font-size: 0.85rem; font-weight: 700; background: var(--primary-green); color: white; border-radius: 20px; text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem; white-space: nowrap; box-shadow: 0 2px 8px rgba(148,99,60,0.2);">
+                    <i class="ph ph-chat-teardrop-dots"></i> Ask AI
+                </a>
+            </div>
+
+        </div>
+
+        <!-- Right Content -->
+        <div class="hero-right" style="position: relative;">
+            <img src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?q=80&w=2000&auto=format&fit=crop" class="hero-bg-image" alt="Healthy Golden Retriever Dog" />
+            
+            {% with messages = get_flashed_messages() %}
+              {% if messages %}
+                <div class="flash-messages" style="position: absolute; top: 2rem; left: 50%; transform: translateX(-50%); z-index: 100; width: 85%; max-width: 420px;">
+                  {% for message in messages %}
+                    <div style="background: rgba(254, 242, 242, 0.98); backdrop-filter: blur(10px); color: #991b1b; padding: 1rem; border-radius: 12px; border: 1px solid #fca5a5; font-weight: 600; text-align: center; box-shadow: 0 10px 25px rgba(220, 38, 38, 0.2); display: flex; align-items: center; justify-content: center; gap: 0.5rem; animation: slideDown 0.3s ease-out forwards;">
+                      <i class="ph ph-warning-circle" style="font-size: 1.3rem;"></i> {{ message }}
+                    </div>
+                  {% endfor %}
+                </div>
+                <style>
+                    @keyframes slideDown {
+                        from { transform: translateY(-20px); opacity: 0; }
+                        to { transform: translateY(0); opacity: 1; }
+                    }
+                </style>
+              {% endif %}
+            {% endwith %}
+
+            <div class="upload-card-wrapper">
+                <div class="upload-card-header">
+                    <h3>Canine Skin Screening</h3>
+                    <div class="info-icon" title="Upload a focused photo of the dog's skin lesion or affected area">i</div>
+                </div>
+                
+                <div class="upload-area" id="drop-zone">
+                    <div class="upload-icon">
+                        <i class="ph ph-upload-simple"></i>
+                    </div>
+                    <h4>Upload dog's affected skin</h4>
+                    <p>Upload a clear image of the affected skin area of your dog. Supports JPG, PNG or TIFF (Max 15MB)</p>
+                    <button type="button" class="btn-primary" id="browse-btn">Browse Files</button>
+                    <div id="file-name-display" class="mt-4" style="font-size: 0.85rem; font-weight: 600; color: var(--primary-green);"></div>
+                </div>
+
+                <div class="results-guide">
+                    <h5>Best Results Guide</h5>
+                    <div class="guide-tags">
+                        <div class="guide-tag">
+                            <i class="ph ph-sun"></i> Good Lighting
+                        </div>
+                        <div class="guide-tag">
+                            <i class="ph ph-scan"></i> Close-Up Focus
+                        </div>
+                        <div class="guide-tag">
+                            <i class="ph ph-scissors"></i> Part Fur Gently
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 2rem;">
+                    <button type="submit" form="main-form" class="btn-primary btn-full" id="predict-btn" style="display: none;">Run Skin Diagnosis</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay">
+        <div class="spinner"></div>
+        <h3 style="margin-bottom: 0.5rem; color: var(--text-dark);">Analyzing Skin Specimen...</h3>
+        <p style="color: var(--text-muted);">Running deep neural networks on canine dermatological data</p>
+    </div>
+
+    <!-- Floating Ask AI Button -->
+    <a href="/ask-ai" class="chatbot-fab" style="text-decoration: none;" title="Ask AI Veterinary Assistant">
+        <i class="ph ph-sparkle"></i>
+        <span>Ask AI</span>
+        <span class="fab-online-dot"></span>
+    </a>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

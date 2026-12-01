@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CanineDerm - About</title>
+    <!-- Include main CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        header {
+            background: white !important;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .about-layout {
+            padding: 8rem 8rem 4rem;
+        }
+
+        /* Mission Section */
+        .mission-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+            margin-bottom: 6rem;
+        }
+
+        .mission-text h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-top: 1rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-dark);
+        }
+
+        .mission-text h1 span {
+            color: var(--primary-green);
+        }
+
+        .mission-desc {
+            font-size: 1.15rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        .mission-image {
+            width: 100%;
+            height: 480px;
+            object-fit: cover;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .section-title {
+            font-size: 2rem;
+            border-bottom: 3px solid var(--primary-green);
+            padding-bottom: 0.5rem;
+            display: inline-block;
+            margin-bottom: 2rem;
+            font-family: 'Outfit';
+            font-weight: 700;
+        }
+
+        .intelligence-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-bottom: 6rem;
+        }
+
+        .intel-card {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+            border: 1px solid var(--border-color);
+        }
+
+        .intel-icon {
+            width: 45px;
+            height: 45px;
+            background: var(--bg-light);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-green);
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .intel-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .intel-desc {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* Class badges grid */
+        .classes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 4rem;
+        }
+
+        .class-card {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
+        }
+
+        .class-card h4 {
+            font-size: 1.15rem;
+            color: var(--primary-green);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .class-card p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .about-layout {
+                padding: 6rem 4rem 3rem;
+            }
+            .mission-section {
+                grid-template-columns: 1fr;
+                text-align: center;
+                gap: 2rem;
+            }
+            .mission-text h1 {
+                font-size: 2.8rem;
+            }
+            .intelligence-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .about-layout {
+                padding: 5rem 1.5rem 2rem;
+            }
+            .mission-text h1 {
+                font-size: 2.2rem;
+            }
+            .intelligence-grid {
+                grid-template-columns: 1fr;
+            }
+            .mission-image {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header>
+        <a href="/" class="brand-logo"><i class="ph ph-paw-print" style="margin-right: 6px;"></i>CanineDerm </a>
+        <nav>
+            <a href="/">Home</a>
+            <a href="/history">History</a>
+            <a href="/about" class="active">About</a>
+            <a href="/ask-ai" style="color: var(--primary-green); font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
+                <i class="ph ph-sparkle"></i> Ask AI
+            </a>
+            {% if session.get('phone') %}
+            <a href="/logout" style="color: var(--danger-red);">Logout</a>
+            <a href="/profile" class="user-profile" title="Logged in as {{ session.get('name') }}">
+                <i class="ph ph-user"></i>
+            </a>
+            {% else %}
+            <a href="/login" style="color: var(--primary-green); font-weight: 700;">Login</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main class="page-container about-layout">
+
+        <!-- Mission Section -->
+        <div class="mission-section">
+            <div class="mission-text">
+                <div class="badge">Veterinary AI Innovation</div>
+                <h1>Empowering pet parents & clinicians through <span>Smart Dog Skin Disease Detection.</span></h1>
+                <p class="mission-desc">
+                    Our mission is to make canine dermatological screening fast, accessible, and transparent. Pet owners and care providers can upload a focused photo of their dog's affected skin and receive an instant AI-assisted screening across 6 clinical conditions with symptoms, precautions, and veterinary advisory.
+                </p>
+            </div>
+            <div>
+                <img src="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?q=80&w=1200&auto=format&fit=crop"
+                    class="mission-image" alt="Veterinarian examining dog">
+            </div>
+        </div>
+
+        <!-- Intelligence Layer Section -->
+        <h2 class="section-title">System Architecture & Capabilities</h2>
+        <div class="intelligence-grid">
+            <div class="intel-card">
+                <div class="intel-icon">
+                    <i class="ph ph-brain"></i>
+                </div>
+                <div class="intel-title">Transfer Learning CNN</div>
+                <div class="intel-desc">
+                    Employs MobileNetV2 pretrained on ImageNet and fine-tuned on the canine dermatology VetDerm dataset. Delivers high diagnostic sensitivity while maintaining a lightweight footprint suitable for fast web deployment.
+                </div>
+            </div>
+
+            <div class="intel-card">
+                <div class="intel-icon">
+                    <i class="ph ph-shield-check"></i>
+                </div>
+                <div class="intel-title">Confidence Thresholding (70%)</div>
+                <div class="intel-desc">
+                    Adheres to strict clinical safety. If diagnostic certainty falls below 70.0%, the system flags the prediction as low confidence/uncertain rather than providing a false definitive assertion, advising professional veterinary review.
+                </div>
+            </div>
+
+            <div class="intel-card">
+                <div class="intel-icon">
+                    <i class="ph ph-first-aid"></i>
+                </div>
+                <div class="intel-title">Comprehensive Advisory</div>
+                <div class="intel-desc">
+                    Every analysis is accompanied by a full profile: pathology description, hallmark symptoms, safe handling precautions, zoonotic risk flags, and veterinary consultation urgency.
+                </div>
+            </div>
+        </div>
+
+        <h2 class="section-title">Covered Dermatological Conditions</h2>
+        <div class="classes-grid">
+            <div class="class-card">
+                <h4><i class="ph ph-circle-dashed"></i> Ringworm (Dermatophytosis)</h4>
+                <p>Contagious zoonotic fungal infection characterized by circular patches of hair loss, red raised rings, and brittle hairs.</p>
+            </div>
+            <div class="class-card">
+                <h4><i class="ph ph-bug"></i> Demodicosis (Demodex Mange)</h4>
+                <p>Parasitic inflammatory skin disease caused by overproliferation of microscopic Demodex mites in hair follicles.</p>
+            </div>
+            <div class="class-card">
+                <h4><i class="ph ph-fire"></i> Canine Dermatitis</h4>
+                <p>Acute or chronic inflammation characterized by erythema, intense pruritus, moist hotspots, and epidermal redness.</p>
+            </div>
+            <div class="class-card">
+                <h4><i class="ph ph-drop"></i> Fungal / Yeast Infection</h4>
+                <p>Opportunistic Malassezia proliferation causing greasy skin, elephant-skin lichenification, and musty odor.</p>
+            </div>
+            <div class="class-card">
+                <h4><i class="ph ph-warning-octagon"></i> Allergic Hypersensitivity</h4>
+                <p>Acute allergic immunological reactions presenting with urticaria (hives), facial swelling, and intense itching.</p>
+            </div>
+            <div class="class-card">
+                <h4><i class="ph ph-heart"></i> Healthy Skin</h4>
+                <p>Intact coat and skin barrier showing no overt visual hallmarks of the five trained disease classes.</p>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border-color); color: var(--text-muted); font-size: 1.1rem; font-style: italic; font-weight: 500;">
+            "Built by Lakshita to make canine dermatological screening fast, accessible, and actionable for every dog parent."
+        </div>
+
+    </main>
+
+</body>
+
+</html>
