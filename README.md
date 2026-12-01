@@ -1,12 +1,12 @@
 # CanineDerm AI - Dog Skin Disease Prediction & Veterinary Advisory System
 
-An AI-powered veterinary healthcare web application that detects and classifies canine dermatological conditions from uploaded skin images using Deep Transfer Learning (MobileNetV2), provides clinical symptom breakdowns, precautions, and veterinary consultation recommendations, and persists user screening history in MongoDB Atlas.
+It is a veterinary healthcare web application that detects and classifies canine dermatological conditions from uploaded skin images using Deep Learning CNN Model, provides clinical symptom breakdowns, precautions, and veterinary consultation recommendations, and persists user screening history in MongoDB Atlas.
 
 ---
 
 ## 🐾 Project Overview
 
-CanineDerm AI is an intelligent canine dermatology diagnostic assistant trained on the **VetDerm Dog Skin Diseases Dataset** (3,882 clinical images across 6 dermatological classes). Pet owners, veterinarians, and animal caregivers can upload a clear image of a dog's affected skin to receive rapid AI screening, confidence scoring, clinical descriptions, symptoms, precautions, and veterinary advice.
+CanineDerma is an intelligent canine dermatology diagnostic assistant trained on the **VetDerm Dog Skin Diseases Dataset** (3,882 clinical images across 6 dermatological classes). Pet owners, veterinarians, and animal caregivers can upload a clear image of a dog's affected skin to receive rapid screening, confidence scoring, clinical descriptions, symptoms, precautions, and veterinary advice.
 
 ---
 
@@ -38,8 +38,8 @@ CanineDerm AI is an intelligent canine dermatology diagnostic assistant trained 
 ## 🛠️ Technology Stack
 
 ### Frontend
-- HTML5 & Vanilla CSS3 (Responsive modern design, glassmorphism, micro-animations)
-- Vanilla JavaScript
+- HTML &  CSS
+- JavaScript
 - Phosphor Icons
 
 ### Backend
@@ -51,10 +51,8 @@ CanineDerm AI is an intelligent canine dermatology diagnostic assistant trained 
 
 ### Machine Learning & Vision
 - TensorFlow & Keras
-- MobileNetV2 (Pretrained on ImageNet, fine-tuned top layers)
-- Scikit-learn (Classification metrics, balanced class weights, stratified splits)
-- Matplotlib (Evaluation curve generation, confusion matrix plotting)
-- Pillow (PIL Image processing and validation)
+- Keras
+- CNN Model
 
 ---
 
